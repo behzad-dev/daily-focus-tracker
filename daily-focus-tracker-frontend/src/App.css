@@ -154,3 +154,16 @@ body {
   font-size: 0.85rem;
   color: #b91c1c;
 }
+.task-text {
+  display: flex;
+  flex-direction: column;
+}
+
+.task-meta {
+  margin-top: 2px;
+}
+
+.task-meta-text {
+  font-size: 0.75rem;
+  color: #9ca3af;
+}
