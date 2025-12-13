@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import axios from "axios";
 import type { Task } from "../types";
 import {
   getTasks,
@@ -17,6 +18,22 @@ interface UseTasksResult {
   deleteTask: (id: string) => Promise<void>;
 }
 
+function getErrorMessage(error: unknown, fallback: string): string {
+  if (
+    axios.isAxiosError(error) &&
+    error.response?.data &&
+    typeof error.response.data === "object" &&
+    "error" in error.response.data
+  ) {
+    const data = error.response.data as { error?: unknown };
+    if (typeof data.error === "string") {
+      return data.error;
+    }
+  }
+
+  return fallback;
+}
+
 export function useTasks(): UseTasksResult {
   const [tasks, setTasks] = useState<Task[]>([]);
   const [initialLoading, setInitialLoading] = useState(true);
@@ -30,9 +47,9 @@ export function useTasks(): UseTasksResult {
         setError(null);
         const data = await getTasks();
         setTasks(data);
-      } catch (e) {
+      } catch (e: unknown) {
         console.error(e);
-        setError("Could not load tasks. Please try again.");
+        setError(getErrorMessage(e, "Could not load tasks. Please try again."));
       } finally {
         setInitialLoading(false);
       }
@@ -47,9 +64,9 @@ export function useTasks(): UseTasksResult {
       setError(null);
       const task = await createTask(title);
       setTasks((prev) => [...prev, task]);
-    } catch (e) {
+    } catch (e: unknown) {
       console.error(e);
-      setError("Could not add task. Please try again.");
+      setError(getErrorMessage(e, "Could not add task. Please try again."));
     } finally {
       setLoading(false);
     }
@@ -60,9 +77,9 @@ export function useTasks(): UseTasksResult {
       setError(null);
       const updated = await apiToggleTask(id);
       setTasks((prev) => prev.map((task) => (task.id === id ? updated : task)));
-    } catch (e) {
+    } catch (e: unknown) {
       console.error(e);
-      setError("Could not toggle task. Please try again.");
+      setError(getErrorMessage(e, "Could not toggle task. Please try again."));
     }
   };
 
@@ -71,9 +88,9 @@ export function useTasks(): UseTasksResult {
       setError(null);
       await deleteTaskApi(id);
       setTasks((prev) => prev.filter((task) => task.id !== id));
-    } catch (e) {
+    } catch (e: unknown) {
       console.error(e);
-      setError("Could not delete task. Please try again.");
+      setError(getErrorMessage(e, "Could not delete task. Please try again."));
     }
   };
 
