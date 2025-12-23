@@ -26,6 +26,7 @@ export function TaskInput({
         onChange={handleChange}
         className="task-input"
         disabled={disabled}
+        maxLength={100}
       />
       <button
         type="submit"
