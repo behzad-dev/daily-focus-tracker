@@ -26,7 +26,8 @@ export function TaskInput({
         onChange={handleChange}
         className="task-input"
         disabled={disabled}
-        maxLength={100}
+        maxLength={100} 
+        autoFocus 
       />
       <button
         type="submit"
